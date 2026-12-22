@@ -1,0 +1,29 @@
+name: Build NXPhotoView NRO
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Switch SDL2 and libjpeg-turbo dependencies
+        run: |
+          dkp-pacman -Sy --noconfirm switch-sdl2 switch-sdl2_image switch-libjpeg-turbo
+
+      - name: Build NXPhotoView.nro
+        run: |
+          make -j$(nproc)
+
+      - name: Upload NXPhotoView.nro artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NXPhotoView-nro
+          path: NXPhotoView.nro
